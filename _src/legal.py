@@ -1,6 +1,7 @@
 """Legal pages for the Cabaña 28 site. Plain-language templates, not legal advice."""
 
 UPDATED = "November 11, 2026"
+UPDATED_PAGE = {"Privacy Policy": "December 9, 2026"}  # pages changed since UPDATED
 
 
 def pages(tel, phone):
@@ -15,9 +16,11 @@ def pages(tel, phone):
 <h2>Online ordering and delivery</h2>
 <p>When you click to order, you leave this website. Delivery and pickup orders on our ordering page are handled by orders.co, and we are also on DoorDash, Uber Eats and ezCater. Those companies collect the information needed to place your order, including payment details, under their own privacy policies. Please read their policies before you order.</p>
 <h2>Third-party services on this site</h2>
-<p>This website loads an embedded Google Map and fonts from Google Fonts. When your browser loads them, Google may receive technical information such as your IP address and browser type. Google's use of that information is covered by the <a href="https://policies.google.com/privacy">Google Privacy Policy</a>. Our website host, GitHub Pages, may keep standard server logs for security.</p>
+<p>This website loads an embedded Google Map and fonts from Google Fonts. When your browser loads them, Google may receive technical information such as your IP address and browser type. Google's use of that information is covered by the <a href="https://policies.google.com/privacy">Google Privacy Policy</a>. Our website host, Cloudflare, may keep standard server logs for security.</p>
+<h2>Visit counts</h2>
+<p>To see how the website is used, we count page visits and taps on the order, call and directions buttons. For each visit we record the page, the date, the type of device (phone, tablet or computer) and where the visit came from (for example Instagram or Google). We do not store your IP address, use cookies or follow you across days or other websites: a visit is counted with a one-way code that is replaced every day and cannot be traced back to you. Only the restaurant owners see these totals.</p>
 <h2>Cookies</h2>
-<p>This website does not set its own cookies or use advertising or tracking tools. The embedded Google Map may set cookies. You can block or delete cookies in your browser settings, and the rest of the site will still work.</p>
+<p>This website does not set its own cookies or use advertising tools. The embedded Google Map may set cookies. You can block or delete cookies in your browser settings, and the rest of the site will still work.</p>
 <h2>Children</h2>
 <p>This website is not directed to children under 13, and we do not knowingly collect information from them.</p>
 <h2>Changes</h2>
@@ -74,7 +77,7 @@ def main_html(title, body):
     return f"""    <div class="wrap legal">
       <p class="kicker">Cabaña 28</p>
       <h1>{title}</h1>
-      <p class="updated">Last updated {UPDATED}</p>
+      <p class="updated">Last updated {UPDATED_PAGE.get(title, UPDATED)}</p>
 {body}
     </div>
 """

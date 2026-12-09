@@ -65,6 +65,8 @@ footer { text-align: center; padding: 18px 18px 26px; font-size: 13px; color: #6
 .ig { display: inline-flex; align-items: center; gap: 9px; font-weight: 800; color: var(--ink); font-size: 15px; margin-bottom: 10px; }
 .ig svg { width: 22px; height: 22px; color: var(--red); }
 footer p { margin: 4px 0; }
+.legal { margin-top: 12px !important; font-size: 12px; }
+.legal a { text-decoration: underline; text-underline-offset: 2px; }
 """
 
 
@@ -104,6 +106,7 @@ def page():
   <a class="ig" href="{b.INSTAGRAM}" target="_blank" rel="noopener" data-k="Instagram">{b.ICON_INSTAGRAM}<span>@_cabana28</span></a>
   <p>{e(b.PHONE)}</p>
   <p>Cypress Creek Station, Fort Lauderdale, FL</p>
+  <p class="legal"><a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/accessibility">Accessibility</a></p>
 </footer>
 <div class="band" aria-hidden="true"></div>
 <script>
@@ -147,4 +150,23 @@ def page():
 
 
 def write(dest):
-    (dest / "links.html").write_text(page(), encoding="utf-8")
+    (dest / "links.html").write_text(page().replace("</body>", TRACK + "</body>", 1), encoding="utf-8")
+
+
+# Visit + tap counter for every page on cabana28.com (dist/stage builds only). No cookies, no storage.
+# Sends to /api/t (functions/api/t.js), which keeps no IPs. Covered in the Privacy Policy.
+TRACK = """<script>
+(() => {
+  const send = (d) => { try { navigator.sendBeacon('/api/t', new Blob([JSON.stringify(d)], { type: 'text/plain' })); } catch (e) {} };
+  const p = location.pathname, q = new URLSearchParams(location.search);
+  send({ t: 'pv', p, r: document.referrer, u: q.get('utm_source') || '' });
+  const kind = (h) => /orders\\.co/.test(h) ? 'pickup' : /doordash\\.com/.test(h) ? 'doordash' : /ubereats\\.com/.test(h) ? 'uber'
+    : /^tel:/.test(h) ? 'call' : /google\\.[a-z.]+\\/maps|maps\\.app\\.goo|maps\\.google/.test(h) ? 'directions'
+    : /instagram\\.com/.test(h) ? 'instagram' : /ezcater\\.com/.test(h) ? 'catering' : '';
+  document.addEventListener('click', (ev) => {
+    const a = ev.target.closest && ev.target.closest('a[href]'); if (!a) return;
+    const k = kind(a.href); if (k) send({ t: 'tap', k, p });
+  }, true);
+})();
+</script>
+"""

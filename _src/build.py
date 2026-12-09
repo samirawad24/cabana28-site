@@ -412,6 +412,7 @@ def ld(obj):
 
 def main():
     import sys
+    from links import TRACK
     import legal
     preview = "--preview" in sys.argv
     dist = "--dist" in sys.argv  # clean folder for Cloudflare Pages (cabana28.com)
@@ -442,13 +443,19 @@ def main():
             body = body.replace(k, v)
         head = ld(rjson) + ("\n" + extra[page] if page in extra else "")
         out, fname = render(tpl, page, body, head)
-        (dest / fname).write_text(finish(out, preview), encoding="utf-8")
+        out = finish(out, preview)
+        if dist:
+            out = out.replace("</body>", TRACK + "</body>", 1)
+        (dest / fname).write_text(out, encoding="utf-8")
     lp = legal.pages(TEL, PHONE)
     for slug_, (title, body) in lp.items():
         meta = (f"{slug_}.html", f"{title} | Cabaña 28",
                 f"{title} for the Cabaña 28 website, a Peruvian restaurant in Fort Lauderdale, FL.")
         out, _ = render(tpl, meta, legal.main_html(title, body), legal.CSS)
-        (dest / f"{slug_}.html").write_text(finish(out, preview), encoding="utf-8")
+        out = finish(out, preview)
+        if dist:
+            out = out.replace("</body>", TRACK + "</body>", 1)
+        (dest / f"{slug_}.html").write_text(out, encoding="utf-8")
     if dist:  # real 404 status on Cloudflare instead of serving the home page
         body404 = ('<p>We could not find that page. It may have moved.</p>'
                    '<p><a href="index.html">Go to the home page</a> or <a href="menu.html">see the menu</a>.</p>')
@@ -456,7 +463,7 @@ def main():
                         legal.main_html("Page not found", body404), legal.CSS)
         out = out.replace("<head>", '<head>\n  <base href="/">', 1).replace('content="index, follow"', 'content="noindex, follow"')
         (dest / "404.html").write_text(finish(out, preview), encoding="utf-8")
-    if dist:  # cabana28.com/links (link-in-bio page, noindex)
+    if dist:  # cabana28.com/links (link-in-bio page, noindex); /admin is functions/admin.js
         import links
         links.write(dest)
     seo_files(dest)

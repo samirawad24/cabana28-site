@@ -1,0 +1,9 @@
+# Cloudflare Pages config. Deploy: python _src/build.py --dist && npx -y wrangler@3 pages deploy dist ...
+name = "cabana28"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-11-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "cabana28-web"
+database_id = "03e5e71b-4825-4515-b206-dddfb3cb736f"
