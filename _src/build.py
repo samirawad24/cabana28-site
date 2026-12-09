@@ -456,6 +456,9 @@ def main():
                         legal.main_html("Page not found", body404), legal.CSS)
         out = out.replace("<head>", '<head>\n  <base href="/">', 1).replace('content="index, follow"', 'content="noindex, follow"')
         (dest / "404.html").write_text(finish(out, preview), encoding="utf-8")
+    if dist:  # cabana28.com/links (link-in-bio page, noindex)
+        import links
+        links.write(dest)
     seo_files(dest)
     print(f"built {dest}: {len(PAGES)} pages, {len(MENU)} categories, {count} dishes, {len(lp)} legal pages")
 
