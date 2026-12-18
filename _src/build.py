@@ -535,7 +535,7 @@ def main():
         "{{POLLO_ITEMS}}": dish_list("rotisserie"), "{{BRASA_ITEMS}}": dish_list("brasa"),
         "{{FAMILY_ITEMS}}": dish_list("family"), "{{SAUCE_LINE}}": e(sauce_line()), "{{SIDES_LINE}}": e(sides_line()),
         "{{POLLO_FAQ}}": faq_html(pollo_faqs()), "{{CATER_FAQ}}": faq_html(cater_faqs()),
-        "{{QUARTER_PRICE}}": money(cat_price("rotisserie", "1/4 Chicken, 2 Sides")),
+        "{{QUARTER_PRICE}}": money(cat_price("rotisserie", "1/4 Chicken, Rice and Beans")),
         "{{WHOLE_PRICE}}": money(cat_price("rotisserie", "Whole Chicken, 2 Sides")),
         "{{CATER_AREAS}}": e(", ".join(CATER_AREAS[:-1]) + " and " + CATER_AREAS[-1]),
     }
