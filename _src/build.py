@@ -20,7 +20,8 @@ TEL = "tel:+19545305123"
 PHONE = "(954) 530-5123"
 
 HOURS = [  # (label, days for schema, open, close)
-    ("Monday to Friday", ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], "10:30", "21:00"),
+    ("Monday to Thursday", ["Monday", "Tuesday", "Wednesday", "Thursday"], "10:30", "21:00"),
+    ("Friday", ["Friday"], "10:30", "22:00"),
     ("Saturday", ["Saturday"], "10:15", "21:00"),
     ("Sunday", ["Sunday"], "10:15", "20:00"),
 ]
@@ -222,7 +223,7 @@ def seo_files(dest):
 
 FAQS = [
     ("Where is Cabaña 28?", "6351 N Andrews Ave, Fort Lauderdale, FL 33309. There is parking in front of the restaurant."),
-    ("What are your hours?", "Monday to Friday 10:30am to 9pm, Saturday 10:15am to 9pm, Sunday 10:15am to 8pm."),
+    ("What are your hours?", "Monday to Thursday 10:30am to 9pm, Friday 10:30am to 10pm, Saturday 10:15am to 9pm, Sunday 10:15am to 8pm."),
     ("Do you deliver?", "Yes. Order delivery or pickup on our online ordering page, or call us at (954) 530-5123. We are also on DoorDash and Uber Eats."),
     ("What should I order the first time?", "Start with pollo a la brasa and our green ají, then add lomo saltado or a ceviche for the table. Chaufa de pollo a la brasa is a good pick if you are eating alone."),
     ("What is pollo a la brasa?", "Peruvian rotisserie chicken. The chicken is marinated, then roasted on a rotisserie until the skin turns crisp and dark. We serve it by the quarter, half or whole, with sides and our green ají sauce."),
