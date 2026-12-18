@@ -11,7 +11,7 @@ REST_ID = SITE + "#restaurant"
 AREA = ["Fort Lauderdale", "Oakland Park", "Wilton Manors", "Pompano Beach", "Lauderdale Lakes", "Tamarac"]
 PICKUP = "https://food.orders.co/cabaa28"
 DELIVERY = "https://food.orders.co/cabaa28/menu?deliveryOption=delivery"
-EZCATER = "https://www.ezcater.com/"  # swap for the Cabaña 28 ezCater page link when we have it
+EZCATER = "https://www.ezcater.com/catering/cabana-28-3"
 DOORDASH = "https://www.doordash.com/store/cabana28-fort-lauderdale-25130447/"
 UBER = "https://www.ubereats.com/store/cabana-28/YuIAFhCmWMiQWB06PUECMw"
 INSTAGRAM = "https://www.instagram.com/_cabana28/"
