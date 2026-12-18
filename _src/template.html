@@ -26,7 +26,7 @@
 
 {{HEAD_EXTRA}}
   <style>
-    /* Cabaña 28 — styled after the in-house menu (Mayo 2026): logo red, mustard yellow, warm beige */
+    /* Cabaña 28: styled after the in-house menu (Mayo 2026): logo red, mustard yellow, warm beige */
     :root {
       --cream: #EFE6D8;
       --paper: #F7F1E7;
@@ -438,6 +438,54 @@
     .ez { margin-top: 28px; padding: 22px 26px; border-radius: 8px; border: 2px dashed rgba(210, 40, 46, .35); display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
     .ez p { margin: 0; }
 
+    /* ---------- pollo + catering pages ---------- */
+    .pollo-notes { margin-top: 22px; display: grid; gap: 8px; color: var(--ink-soft); max-width: 52em; }
+    .pollo-notes p { margin: 0; }
+    .pollo-notes strong { color: var(--red); }
+    .pollo-sub { margin-top: 56px; }
+    .menu-foot .logo-btns { flex: none; }
+    .fav-links { margin: 28px 0 0; color: var(--ink-soft); font-size: 15px; }
+    .fav-links strong { font-weight: 800; letter-spacing: .06em; text-transform: uppercase; font-size: 13px; color: var(--red); margin-right: 6px; }
+    .fav-links a { color: var(--ink); font-weight: 700; text-underline-offset: 4px; margin: 0 4px; }
+    .fav-links a:hover { color: var(--red); }
+    .uses { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+    .uses li { background: var(--paper); border: 1.5px solid rgba(210, 40, 46, .28); border-radius: 8px; padding: 24px 22px; }
+    .uses h3 { font-size: 19px; color: var(--red); margin-bottom: 8px; }
+    .uses p { margin: 0; color: var(--ink-soft); font-size: 15.5px; }
+    @media (max-width: 980px) { .uses { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 560px) { .uses { grid-template-columns: 1fr; } }
+    .cater-how { padding-top: 0; }
+    .req-grid { display: grid; grid-template-columns: 1fr 1.25fr; gap: 56px; align-items: start; }
+    .req-side h2 { font-size: clamp(32px, 4vw, 52px); color: var(--red); margin-bottom: 18px; }
+    .req-side h2 .thin { display: block; font-size: .36em; color: var(--ink); margin-top: 6px; }
+    .req-side h3 { font-family: var(--sans); font-size: 13px; font-weight: 800; letter-spacing: .14em; color: var(--red); margin: 26px 0 6px; }
+    .req-side p { margin: 0; color: var(--ink-soft); }
+    .req-box { background: var(--paper); border: 1.5px solid rgba(210, 40, 46, .28); border-radius: 8px; padding: 28px; }
+    .cform { display: grid; gap: 16px; }
+    .cform[hidden] { display: none; }
+    .cf-two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .cf-row { display: grid; gap: 6px; min-width: 0; }
+    .cf-row > label, .cf-method legend { font-weight: 800; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink); }
+    .cf-opt { font-weight: 500; text-transform: none; letter-spacing: 0; color: var(--muted); }
+    .cform input[type=text], .cform input[type=tel], .cform input[type=email], .cform input[type=date], .cform input[type=number], .cform textarea {
+      width: 100%; min-height: 48px; border: 2px solid var(--line); border-radius: 6px; background: #fff; padding: 10px 14px; font: inherit; font-size: 16px; color: var(--ink); }
+    .cform textarea { resize: vertical; min-height: 110px; }
+    .cform input:focus, .cform textarea:focus { border-color: var(--red); outline: 3px solid var(--yellow); outline-offset: 0; }
+    .cf-method { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 22px; }
+    .cf-method legend { padding: 0; margin-bottom: 8px; width: 100%; }
+    .cf-method label { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 600; cursor: pointer; }
+    .cf-method input { width: 20px; height: 20px; accent-color: var(--red); }
+    .cf-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+    .cf-send { justify-self: start; }
+    .cf-msg { margin: 0; color: var(--red-dark); font-weight: 600; }
+    .cf-msg:empty { display: none; }
+    .cf-done h3 { font-size: 26px; color: var(--red); margin-bottom: 10px; }
+    .cf-done p { margin: 0 0 18px; color: var(--ink-soft); font-size: 17px; }
+    .cf-done:focus { outline: none; }
+    @media (max-width: 900px) { .req-grid { grid-template-columns: 1fr; gap: 32px; } }
+    @media (max-width: 560px) { .cf-two { grid-template-columns: 1fr; } .req-box { padding: 20px 16px; } .cf-send { justify-self: stretch; } }
+    .dd-foot { display: flex; justify-content: space-between; gap: 16px; margin-top: 12px; padding-top: 12px; border-top: 2px dashed rgba(210, 40, 46, .25); }
+    .nav-l .dd-foot .dd-all { margin: 0; padding: 0; border: 0; width: auto; }
     /* ---------- gallery ---------- */
     .peek { display: grid; grid-template-columns: 2fr 1fr 1fr; grid-template-rows: 200px 200px; gap: 12px; }
     .peek a { display: block; overflow: hidden; border-radius: 8px; }
@@ -511,7 +559,7 @@
 
   <div class="topbar">
     <div class="wrap">
-      <span class="status" id="tstatus"><span class="status-dot"></span><span id="tstatus-text">Open daily from 10:15am</span></span>
+      <span class="status" id="tstatus"><span class="status-dot"></span><span id="tstatus-text">Open 7 days</span></span>
       <a class="tb-addr" href="{{GOOGLE}}">6351 N Andrews Ave, Fort Lauderdale, FL</a>
       <span class="tb-right">
         <a href="{{TEL}}">{{PHONE}}</a>
@@ -532,7 +580,10 @@
             <div class="dd-grid">
 {{NAV_CATS}}
             </div>
-            <a class="dd-all" href="menu.html">See the full menu &rarr;</a>
+            <div class="dd-foot">
+              <a class="dd-all" href="menu.html">See the full menu &rarr;</a>
+              <a class="dd-all" href="pollo-a-la-brasa.html" data-nav="pollo">Pollo a la brasa &rarr;</a>
+            </div>
           </div>
         </div>
         <a href="catering.html" data-nav="catering">Catering</a>
@@ -561,6 +612,7 @@
       <nav class="drawer-nav" aria-label="Site">
         <a href="index.html" data-nav="home"><span>Home</span><small>Inicio</small></a>
         <a href="menu.html" data-nav="menu"><span>Menu</span><small>La carta</small></a>
+        <a href="pollo-a-la-brasa.html" data-nav="pollo"><span>Pollo a la Brasa</span><small>Nuestro pollo</small></a>
         <details class="drawer-cats">
           <summary>Jump to a menu category</summary>
           <div>
@@ -592,6 +644,7 @@
       </div>
       <nav aria-label="Footer">
         <a href="menu.html">Menu</a>
+        <a href="pollo-a-la-brasa.html">Pollo a la Brasa</a>
         <a href="catering.html">Catering</a>
         <a href="gallery.html">Gallery</a>
         <a href="visit.html">Hours &amp; Location</a>

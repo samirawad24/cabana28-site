@@ -1,16 +1,34 @@
     <section class="page-hero">
       <div class="wrap">
         <p class="kicker">Catering</p>
-        <h1><span class="script">¡Para compartir!</span>Catering Delivered by Cabaña 28</h1>
-        <p>Trays of pollo a la brasa, lomo saltado, chaufa, causas and more, delivered to your party, office or event by our own team. Not a third-party app, just us.</p>
+        <h1><span class="script">¡Para compartir!</span>Peruvian Catering in Fort Lauderdale</h1>
+        <p>Pollo a la brasa, lomo saltado, chaufa, causas and more, delivered to your party, office or event by our own team. Not a third-party app, just us.</p>
         <div class="hero-ctas">
-          <a class="btn btn-yellow" href="{{TEL}}">{{ICON_PHONE}} Call to Order</a>
-          <a class="btn btn-line" href="#trays">See Family Trays</a>
+          <a class="btn btn-yellow" href="#request">Request Catering</a>
+          <a class="btn btn-line" href="{{TEL}}">{{ICON_PHONE}} Call {{PHONE}}</a>
         </div>
       </div>
     </section>
 
-    <section class="section" aria-labelledby="how-title">
+    <section class="section" aria-labelledby="who-title">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="kicker">Para cada ocasión</p>
+            <h2 id="who-title">Who We Cater For<span class="thin">Small lunches to big parties</span></h2>
+          </div>
+          <p>Peruvian food is made for sharing. Whole chickens, big plates of rice and plenty of sauce go a long way with a crowd.</p>
+        </div>
+        <ul class="uses">
+          <li><h3>Office lunches</h3><p>Feed the team without a pile of separate orders. Tell us the head count and the time, and we bring it.</p></li>
+          <li><h3>Birthdays and family parties</h3><p>Whole rotisserie chickens, sides and saltados for the table at home or at the park.</p></li>
+          <li><h3>Quinceañeras and big celebrations</h3><p>Call us early with your guest count and we will plan the food with you.</p></li>
+          <li><h3>Team events and game days</h3><p>Coaches, clubs and watch parties. Tequeños and chicken go fast, so order plenty.</p></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section cater-how" aria-labelledby="how-title">
       <div class="wrap">
         <div class="section-head">
           <div>
@@ -19,9 +37,9 @@
           </div>
         </div>
         <ol class="steps">
-          <li><b>1</b><h3>Call us</h3><p>Tell us the date, time, how many people and where we're delivering. Call <a href="{{TEL}}">{{PHONE}}</a>.</p></li>
-          <li><b>2</b><h3>We build your order</h3><p>Pick from the family meals and platters below, or tell us your budget and we'll put a package together for your event.</p></li>
-          <li><b>3</b><h3>We deliver it</h3><p>Our own driver brings it to you, packed and ready to serve. The more notice you give us, the better, especially for big groups.</p></li>
+          <li><b>1</b><h3>Tell us about it</h3><p>Send the <a href="#request">request form</a> below or call <a href="{{TEL}}">{{PHONE}}</a>. Give us the date, how many people and pickup or delivery.</p></li>
+          <li><b>2</b><h3>We build your order</h3><p>We call you back to confirm. Pick from the family meals below, or tell us your budget and we'll put a package together for your event.</p></li>
+          <li><b>3</b><h3>Pick it up or we deliver</h3><p>Our own driver brings it to you, packed and ready to serve. The more notice you give us, the better, especially for big groups.</p></li>
         </ol>
       </div>
     </section>
@@ -37,7 +55,84 @@
         <ul class="dishes">
 {{CATER_ITEMS}}
         </ul>
+        <div class="pollo-notes">
+          <p><strong>Want more than chicken?</strong> Lomo saltado, pollo saltado, chaufa, causas, tequeños and ceviche are all on our <a href="menu.html">menu</a>. Tell us what you'd like and we'll quote it for your group.</p>
+          <p><strong>All about our chicken.</strong> See sizes, sides and prices on our <a href="pollo-a-la-brasa.html">pollo a la brasa</a> page.</p>
+        </div>
 {{EZCATER_BLOCK}}
+      </div>
+    </section>
+
+    <section class="section cater-req" id="request" aria-labelledby="req-title">
+      <div class="wrap">
+        <div class="req-grid">
+          <div class="req-side">
+            <p class="kicker">Pide tu catering</p>
+            <h2 id="req-title">Request Catering<span class="thin">We call you to confirm</span></h2>
+            <p>Send us the basics and we'll call you back to plan the food, the time and the price. Nothing is charged until we talk.</p>
+            <h3>Where we deliver</h3>
+            <p>Our own team delivers catering around Fort Lauderdale. Ask us about delivery to {{CATER_AREAS}}.</p>
+            <h3>In a hurry?</h3>
+            <p>For today or tomorrow, calling is faster: <a href="{{TEL}}">{{PHONE}}</a>.</p>
+          </div>
+          <div class="req-box">
+            <form class="cform" id="cform" action="/api/catering" method="post">
+              <div class="cf-row">
+                <label for="cf-name">Your name</label>
+                <input id="cf-name" name="name" type="text" autocomplete="name" required minlength="2" maxlength="80">
+              </div>
+              <div class="cf-two">
+                <div class="cf-row">
+                  <label for="cf-phone">Phone</label>
+                  <input id="cf-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required maxlength="30">
+                </div>
+                <div class="cf-row">
+                  <label for="cf-email">Email <span class="cf-opt">(optional)</span></label>
+                  <input id="cf-email" name="email" type="email" autocomplete="email" maxlength="120">
+                </div>
+              </div>
+              <div class="cf-two">
+                <div class="cf-row">
+                  <label for="cf-date">Event date</label>
+                  <input id="cf-date" name="event_date" type="date" required>
+                </div>
+                <div class="cf-row">
+                  <label for="cf-guests">Number of guests</label>
+                  <input id="cf-guests" name="guests" type="number" inputmode="numeric" min="1" max="2000" required>
+                </div>
+              </div>
+              <fieldset class="cf-row cf-method">
+                <legend>Pickup or delivery?</legend>
+                <label><input type="radio" name="method" value="pickup" required> Pickup</label>
+                <label><input type="radio" name="method" value="delivery"> Delivery</label>
+              </fieldset>
+              <div class="cf-row">
+                <label for="cf-notes">Anything else? <span class="cf-opt">(time, address, dishes you want, budget)</span></label>
+                <textarea id="cf-notes" name="notes" rows="4" maxlength="1000"></textarea>
+              </div>
+              <div class="cf-hp" aria-hidden="true">
+                <label for="cf-company">Leave this empty</label>
+                <input id="cf-company" name="company" type="text" tabindex="-1" autocomplete="off">
+              </div>
+              <button class="btn btn-red cf-send" type="submit">Send Request</button>
+              <p class="cf-msg" id="cf-msg" role="alert"></p>
+            </form>
+            <div class="cf-done" id="cf-done" tabindex="-1" hidden>
+              <h3>Got it, thank you!</h3>
+              <p>We'll call you to confirm. Need it sooner? Call {{PHONE}}.</p>
+              <a class="btn btn-red" href="{{TEL}}">{{ICON_PHONE}} Call {{PHONE}}</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="cfaq-title">
+      <div class="wrap">
+        <div class="section-head"><div><p class="kicker">Preguntas</p><h2 id="cfaq-title">Catering Questions</h2></div></div>
+        <div class="faqs">
+{{CATER_FAQ}}
+        </div>
       </div>
     </section>
 
@@ -50,6 +145,33 @@
         </div>
         <div class="cater-band-ctas">
           <a class="btn btn-yellow" href="{{TEL}}">Call {{PHONE}}</a>
+          <a class="btn btn-line" href="#request">Request Catering</a>
         </div>
       </div>
     </section>
+
+    <script>
+    (function () {
+      var f = document.getElementById('cform'), done = document.getElementById('cf-done'), msg = document.getElementById('cf-msg');
+      if (!f || !window.fetch) return;
+      var d = document.getElementById('cf-date'), t = new Date();
+      d.min = new Date(t.getTime() - t.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+      f.addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        if (!f.reportValidity()) return;
+        var b = f.querySelector('button[type=submit]'), data = {};
+        new FormData(f).forEach(function (v, k) { data[k] = v; });
+        b.disabled = true; b.textContent = 'Sending...'; msg.textContent = '';
+        fetch(f.action, { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json' }, body: JSON.stringify(data) })
+          .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok && j.ok, j: j }; }); })
+          .then(function (res) {
+            if (!res.ok) throw new Error(res.j.error || 'Something went wrong.');
+            f.hidden = true; done.hidden = false; done.focus();
+          })
+          .catch(function (err) {
+            msg.textContent = (err && err.message ? err.message : 'Something went wrong.') + ' Please call us at {{PHONE}}.';
+            b.disabled = false; b.textContent = 'Send Request';
+          });
+      });
+    })();
+    </script>

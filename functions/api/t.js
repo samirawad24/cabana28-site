@@ -2,7 +2,7 @@
 // one-way hash with a random salt that changes every day (yesterday's salt is deleted), so visitors
 // can be counted per day but never identified or followed across days.
 const BOT = /bot|crawl|spider|slurp|headless|lighthouse|pagespeed|preview|facebookexternalhit|whatsapp|telegram|curl|python|wget/i;
-const TARGETS = ['pickup', 'doordash', 'uber', 'call', 'directions', 'instagram', 'catering'];
+const TARGETS = ['pickup', 'doordash', 'uber', 'call', 'directions', 'instagram', 'catering', 'catering_form'];
 
 const etDay = (d = new Date()) => d.toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
 

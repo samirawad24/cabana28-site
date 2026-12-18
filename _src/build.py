@@ -204,7 +204,8 @@ def seo_files(dest):
 
 - [Home]({SITE}): what we cook and how to order
 - [Menu]({SITE}menu.html): full menu with prices
-- [Catering]({SITE}catering.html): family trays and catering delivered by our team
+- [Pollo a la brasa]({SITE}pollo-a-la-brasa.html): our Peruvian rotisserie chicken, sizes, family meals, sides and prices
+- [Catering]({SITE}catering.html): family meals and trays for offices and parties, delivered by our own team, with a catering request form
 - [Gallery]({SITE}gallery.html): photos of the food and dining room
 - [Hours and location]({SITE}visit.html): hours, map, parking and FAQ
 
@@ -231,10 +232,104 @@ FAQS = [
 ]
 
 
-def faq_html():
+def faq_html(faqs=None):
     return "\n".join(
-        f'<details class="faq"><summary>{e(q)}</summary><p>{e(a)}</p></details>' for q, a in FAQS
+        f'<details class="faq"><summary>{e(q)}</summary><p>{e(a)}</p></details>' for q, a in (faqs or FAQS)
     )
+
+
+def cat(slug_):
+    """Items of one menu category, as (name, desc, price, popular)."""
+    return next(items for s_, _, _, _, items in MENU if s_ == slug_)
+
+
+def cat_price(slug_, name):
+    return next(pr for n, _, pr, _ in cat(slug_) if n == name)
+
+
+def dish_list(slug_):
+    return "\n".join(dish_li(*it) for it in cat(slug_))
+
+
+# Copy for the new pages lives here (not in the HTML) so the Spanish pass can translate it in one place.
+# Prices always come from menu.py.
+def pollo_faqs():
+    q, h, w = (cat_price("rotisserie", n) for n in ("1/4 Chicken, 2 Sides", "1/2 Chicken, 2 Sides", "Whole Chicken, 2 Sides"))
+    return [
+        ("How much is a whole rotisserie chicken?",
+         f"A whole pollo a la brasa with two sides is {money(w)}. A half chicken with two sides is {money(h)} and a quarter is {money(q)}. "
+         "For a group, our family meals add drinks, tequeños, saltado or grilled meats to a whole chicken."),
+        ("What comes with pollo a la brasa?",
+         "Every order comes with our green ají. Pick two sides when you order, or get it with rice and beans. "
+         "You can add salsa huancaína or salsa criolla on the side."),
+        ("Can I order pollo a la brasa for pickup or delivery?",
+         f"Yes. Order pickup or delivery on our own ordering page, or find us on DoorDash and Uber Eats. You can also call us at {PHONE}."),
+        ("Where can I get pollo a la brasa near Oakland Park or Wilton Manors?",
+         "Cabaña 28 is at 6351 N Andrews Ave in Fort Lauderdale, just north of Cypress Creek Rd. "
+         "It is a short drive from Oakland Park, Wilton Manors, Pompano Beach, Lauderdale Lakes and Tamarac, and we deliver too."),
+        ("Do you cater pollo a la brasa for parties?",
+         f"Yes. Family meals with whole chickens are made for groups, and our own team delivers catering orders. "
+         f"Send a request on our catering page or call {PHONE}."),
+    ]
+
+
+CATER_AREAS = ["Oakland Park", "Wilton Manors", "Pompano Beach", "Lauderdale Lakes", "Tamarac", "Lighthouse Point", "Coral Springs"]
+
+
+def cater_faqs():
+    return [
+        ("How do I order catering?",
+         f"Send the catering request form on this page or call us at {PHONE}. We call you back to confirm the food, the time and pickup or delivery."),
+        ("How much notice do you need?",
+         f"As much as you can give us, especially for big groups. Need it today or tomorrow? Call {PHONE} and we will tell you what we can do."),
+        ("Do you deliver catering?",
+         "Yes. Our own team delivers catering, so you deal with us and not an app. We deliver around Fort Lauderdale. "
+         "Ask us about delivery to " + ", ".join(CATER_AREAS[:-1]) + " and " + CATER_AREAS[-1] + "."),
+        ("How much food should I order?",
+         "Tell us how many people are coming and your budget, and we will put the order together with you. "
+         f"A whole rotisserie chicken with two sides is {money(cat_price('family', '1 Chicken with 2 Sides'))} on our family menu."),
+        ("Can my company pay by invoice?",
+         "Yes. We are on ezCater, which handles invoices and company accounts for catering orders."),
+    ]
+
+
+def sauce_line():
+    hu, cr = cat_price("sides", "Salsa Huancaína"), cat_price("sides", "Salsa Criolla")
+    return (f"Every order comes with our green ají. Want more? Add salsa huancaína ({money(hu)}) "
+            f"or salsa criolla ({money(cr)}) on the side.")
+
+
+def sides_line():
+    names = [n for n, _, _, _ in cat("sides") if not n.startswith("Salsa") and n != "Fried Egg"]
+    names = [n.replace("Salad", "salad") if n == "Caesar Salad" else n.lower() for n in names]
+    return "Sides on our menu: " + ", ".join(names[:-1]) + " and " + names[-1] + "."
+
+
+def crumbs(name, fname):
+    return {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "Home", "item": SITE},
+        {"@type": "ListItem", "position": 2, "name": name, "item": SITE + fname}]}
+
+
+def faq_schema(faqs):
+    return {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+        {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faqs]}
+
+
+def page_schemas(page):
+    """WebPage (about the Restaurant @id) + BreadcrumbList + FAQPage for the pollo and catering pages."""
+    fname, title, desc = PAGES[page]
+    name = {"pollo": "Pollo a la Brasa", "catering": "Catering"}[page]
+    web = {"@context": "https://schema.org", "@type": "WebPage", "@id": SITE + fname + "#page",
+           "url": SITE + fname, "name": title, "description": desc, "inLanguage": "en",
+           "about": {"@id": REST_ID}, "isPartOf": {"@type": "WebSite", "url": SITE, "name": "Cabaña 28"}}
+    out = [web, crumbs(name, fname), faq_schema(pollo_faqs() if page == "pollo" else cater_faqs())]
+    if page == "catering":
+        out.append({"@context": "https://schema.org", "@type": "Service", "serviceType": "Catering",
+                    "name": "Cabaña 28 Peruvian Catering", "provider": {"@id": REST_ID},
+                    "areaServed": [{"@type": "City", "name": c + ", FL"} for c in ["Fort Lauderdale"] + CATER_AREAS],
+                    "url": SITE + fname})
+    return "\n".join(ld(json.dumps(o, ensure_ascii=False, indent=2)) for o in out)
 
 
 def hours_html():
@@ -258,8 +353,8 @@ CLEAN = False  # set by --dist: Cloudflare Pages serves /menu, and 308s /menu.ht
 def clean_urls(text):
     import re
     text = text.replace('href="index.html"', 'href="/"').replace('href="index.html#', 'href="/#').replace(SITE + "index.html", SITE)
-    text = re.sub(r'href="(\w+)\.html', lambda m: 'href="/' + m.group(1), text)
-    return re.sub(re.escape(SITE) + r'(\w+)\.html', lambda m: SITE + m.group(1), text)
+    text = re.sub(r'href="([\w-]+)\.html', lambda m: 'href="/' + m.group(1), text)
+    return re.sub(re.escape(SITE) + r'([\w-]+)\.html', lambda m: SITE + m.group(1), text)
 
 
 def finish(out, preview):
@@ -286,8 +381,10 @@ PAGES = {  # slug: (output file, title, description)
              "Family-run Peruvian restaurant in Fort Lauderdale. Pollo a la brasa, lomo saltado, ceviche and chaufa. Order delivery, see the menu, or book catering."),
     "menu": ("menu.html", "Menu | Cabaña 28 Peruvian Restaurant, Fort Lauderdale",
              "The full Cabaña 28 menu with prices and photos: pollo a la brasa, lomo saltado, ceviche, chaufa, soups, bowls and desserts. Order delivery or pickup."),
-    "catering": ("catering.html", "Peruvian Catering in Fort Lauderdale | Cabaña 28",
-                 "Peruvian catering delivered by Cabaña 28's own team: family trays of pollo a la brasa, lomo saltado, chaufa and more. Call (954) 530-5123."),
+    "pollo": ("pollo-a-la-brasa.html", "Pollo a la Brasa | Rotisserie Chicken in Fort Lauderdale",
+              "Peruvian rotisserie chicken in Fort Lauderdale, marinated overnight and served with green ají. Quarter, half or whole, for pickup or delivery."),
+    "catering": ("catering.html", "Peruvian Catering in Fort Lauderdale | Office Lunch, Parties",
+                 "Peruvian catering from Cabaña 28 in Fort Lauderdale: rotisserie chicken family meals and trays for office lunches and parties, delivered by our own team."),
     "gallery": ("gallery.html", "Gallery | Cabaña 28 Peruvian Restaurant, Fort Lauderdale",
                 "Photos of Cabaña 28's Peruvian food and dining room in Fort Lauderdale: pollo a la brasa, ceviche, lomo saltado, jalea and more."),
     "visit": ("visit.html", "Hours & Location | Cabaña 28, Fort Lauderdale",
@@ -435,8 +532,14 @@ def main():
         "{{DISH_COUNT}}": str(count), "{{CAT_COUNT}}": str(len(MENU)),
         "{{GALLERY_GRID}}": gallery_grid(), "{{GALLERY_PEEK}}": gallery_peek(),
         "{{CATER_ITEMS}}": cater_items(), "{{EZCATER_BLOCK}}": ezcater_block(),
+        "{{POLLO_ITEMS}}": dish_list("rotisserie"), "{{BRASA_ITEMS}}": dish_list("brasa"),
+        "{{FAMILY_ITEMS}}": dish_list("family"), "{{SAUCE_LINE}}": e(sauce_line()), "{{SIDES_LINE}}": e(sides_line()),
+        "{{POLLO_FAQ}}": faq_html(pollo_faqs()), "{{CATER_FAQ}}": faq_html(cater_faqs()),
+        "{{QUARTER_PRICE}}": money(cat_price("rotisserie", "1/4 Chicken, 2 Sides")),
+        "{{WHOLE_PRICE}}": money(cat_price("rotisserie", "Whole Chicken, 2 Sides")),
+        "{{CATER_AREAS}}": e(", ".join(CATER_AREAS[:-1]) + " and " + CATER_AREAS[-1]),
     }
-    extra = {"menu": ld(menu_schema()), "visit": ld(fjson)}
+    extra = {"menu": ld(menu_schema()), "visit": ld(fjson), "pollo": page_schemas("pollo"), "catering": page_schemas("catering")}
     for page in PAGES:
         body = (pages_dir / f"{page}.html").read_text(encoding="utf-8")
         for k, v in fill.items():

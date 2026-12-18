@@ -1,7 +1,7 @@
 """Legal pages for the Cabaña 28 site. Plain-language templates, not legal advice."""
 
 UPDATED = "November 11, 2026"
-UPDATED_PAGE = {"Privacy Policy": "December 9, 2026"}  # pages changed since UPDATED
+UPDATED_PAGE = {"Privacy Policy": "December 17, 2026"}  # pages changed since UPDATED
 
 
 def pages(tel, phone):
@@ -11,7 +11,8 @@ def pages(tel, phone):
         "privacy": ("Privacy Policy", f"""
 <p>This policy explains what information the Cabaña 28 website collects and how it is used. It applies to this website only.</p>
 <h2>What we collect</h2>
-<p>This website has no forms, accounts or newsletter, and we do not collect your name, email, phone number or payment details through it. We do not sell or share personal information.</p>
+<p>This website has no accounts or newsletter, and we do not collect payment details through it. We do not sell or share personal information.</p>
+<p>The only form on this website is the catering request form. It asks for your name, phone number, event date, number of guests, pickup or delivery, and, if you choose, your email and notes. We use that information only to call you back about your catering order. Only the restaurant owners can see it. To limit spam, the form counts how many requests come from the same connection each day using a one-way code that is replaced every day; we do not store your IP address.</p>
 <p>If you call us, including to order catering, we only use what you tell us to answer your question, take your order and deliver it.</p>
 <h2>Online ordering and delivery</h2>
 <p>When you click to order, you leave this website. Delivery and pickup orders on our ordering page are handled by orders.co, and we are also on DoorDash, Uber Eats and ezCater. Those companies collect the information needed to place your order, including payment details, under their own privacy policies. Please read their policies before you order.</p>
