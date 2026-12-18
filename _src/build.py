@@ -80,7 +80,7 @@ def menu_break(img, w, h, title, text, dish):
     star = '<span class="raw">*</span>' if dish in RAW else ""
     return (
         f'<aside class="mbreak">'
-        f'<img src="{img}" alt="{e(title)} at Cabaña 28" width="{w}" height="{h}" loading="lazy">'
+        f'<img src="{img}" alt="{e(title)} at Cabaña 28" width="{w}" height="{h}" sizes="(max-width: 760px) 92vw, 620px" loading="lazy" decoding="async">'
         f'<div class="mbreak-text"><p class="mbreak-k">De nuestra cocina</p><h3>{e(title)}{star}</h3>'
         f'<p>{e(text)}</p><div class="mbreak-foot"><span>{e(dish)} &middot; <b>{money(PRICES[dish])}</b></span>'
         f'<a class="btn mbreak-btn" href="{PICKUP}">Order</a></div></div></aside>'
@@ -93,7 +93,7 @@ def photo(name):
     f = f"images/menu/{slug(name)}.jpg"
     if not (ROOT / f).exists():
         return ""
-    return f'<img class="dish-img" src="{f}" alt="{e(name)}" width="360" height="360" loading="lazy" decoding="async">'
+    return f'<img class="dish-img" src="{f}" alt="{e(name)}" width="360" height="360" sizes="104px" loading="lazy" decoding="async">'
 
 
 def dish_li(name, desc, price, popular):
@@ -357,11 +357,78 @@ def clean_urls(text):
     return re.sub(re.escape(SITE) + r'([\w-]+)\.html', lambda m: SITE + m.group(1), text)
 
 
+# Display widths for <img> tags written straight into _src/pages (generated ones carry their own sizes)
+SIZES = {
+    "images/cabana28-peruvian-dishes-spread.jpg": "(max-width: 900px) 92vw, 560px",
+    "images/pollo-a-la-brasa.jpg": "(max-width: 520px) 92vw, (max-width: 980px) 46vw, 270px",
+    "images/lomo-saltado.jpg": "(max-width: 520px) 92vw, (max-width: 980px) 46vw, 270px",
+    "images/ceviche-mixto.jpg": "(max-width: 520px) 92vw, (max-width: 980px) 46vw, 270px",
+    "images/arroz-chaufa.jpg": "(max-width: 520px) 92vw, (max-width: 980px) 46vw, 270px",
+    "images/cabana28-dining-room.jpg": "(max-width: 900px) 92vw, 580px",
+    "images/cabana28-storefront-fort-lauderdale.jpg": "(max-width: 900px) 92vw, 600px",
+    "images/cabana28-icon.png": "28px",
+}
+
+
+def webp_set(src):
+    """'images/x-480.webp 480w, ...' from the WebP copies optimize_images.py wrote, or ''."""
+    import re
+    p = ROOT / src
+    found = []
+    for f in p.parent.glob(f"{p.stem}-*.webp"):
+        m = re.fullmatch(re.escape(p.stem) + r"-(\d+)\.webp", f.name)
+        if m:
+            found.append((int(m.group(1)), f"{Path(src).parent.as_posix()}/{f.name}"))
+    return ", ".join(f"{u} {w}w" for w, u in sorted(found))
+
+
+def responsive(out):
+    """Wrap every local JPG/PNG <img> that has WebP copies in <picture>; preload the fetchpriority=high one."""
+    import re
+    preload = []
+
+    def pic(m):
+        tag = m.group(0)
+        attrs = dict(re.findall(r'([\w-]+)="([^"]*)"', tag))
+        src = attrs.get("src", "")
+        srcset = webp_set(src) if src.startswith("images/") and src.endswith((".jpg", ".png")) else ""
+        if not srcset:
+            return tag
+        sizes = attrs.get("sizes") or SIZES.get(src, "100vw")
+        if "sizes" not in attrs:
+            tag = tag.replace("<img ", f'<img sizes="{sizes}" ', 1)
+        if attrs.get("loading") == "lazy" and "decoding" not in attrs:
+            tag = tag.replace("<img ", '<img decoding="async" ', 1)
+        if attrs.get("fetchpriority") == "high":
+            if "loading" not in attrs:
+                tag = tag.replace("<img ", '<img loading="eager" ', 1)
+            preload.append(f'  <link rel="preload" as="image" type="image/webp" imagesrcset="{srcset}" imagesizes="{sizes}" fetchpriority="high">\n')
+        return f'<picture><source type="image/webp" srcset="{srcset}" sizes="{sizes}">{tag}</picture>'
+
+    out = re.sub(r"<img\b[^>]*>", pic, out)
+    if preload:
+        out = out.replace('  <link rel="icon"', "".join(preload) + '  <link rel="icon"', 1)
+    return out
+
+
+def min_css(out):
+    """Drop comments and indentation inside <style> blocks (Lighthouse: unminified CSS)."""
+    import re
+    def squeeze(m):
+        css = re.sub(r"/\*.*?\*/", "", m.group(2), flags=re.S)
+        css = "\n".join(line.strip() for line in css.splitlines() if line.strip())
+        return m.group(1) + css + m.group(3)
+    return re.sub(r"(<style[^>]*>)(.*?)(</style>)", squeeze, out, flags=re.S)
+
+
 def finish(out, preview):
+    out = min_css(responsive(out))
     if CLEAN:
         out = clean_urls(out)
     if preview:
         out = out.replace('src="images/', 'src="../images/').replace('href="images/', 'href="../images/')
+        import re
+        out = re.sub(r'((?:imagesrcset|srcset)="[^"]*")', lambda m: m.group(1).replace("images/", "../images/"), out)
         out = out.replace('content="index, follow"', 'content="noindex, nofollow"')
     return out
 
@@ -415,7 +482,7 @@ def gallery_grid():
     for f, cap, tag in gallery_items():
         w, h = size(f)
         out.append(f'<figure class="gal-item" data-tag="{tag}"><a href="{f}" data-cap="{e(cap)}">'
-                   f'<img src="{f}" alt="{e(cap)} at Cabaña 28" width="{w}" height="{h}" loading="lazy" decoding="async"></a>'
+                   f'<img src="{f}" alt="{e(cap)} at Cabaña 28" width="{w}" height="{h}" sizes="(max-width: 620px) 92vw, (max-width: 920px) 46vw, 380px" loading="lazy" decoding="async"></a>'
                    f'<figcaption>{e(cap)}</figcaption></figure>')
     return "\n".join(out)
 
@@ -424,13 +491,15 @@ def gallery_peek():
     pick = ["images/gallery/lomo-saltado.jpg", "images/gallery/ceviche-mixto.jpg", "images/cabana28-dining-room.jpg",
             "images/gallery/parrilla-cabana.jpg", "images/gallery/picarones.jpg"]
     caps = dict((f, c) for f, c, _ in gallery_items())
+    sizes = ["(max-width: 700px) 92vw, 590px"] + ["(max-width: 700px) 46vw, 290px"] * (len(pick) - 1)
     return '<div class="peek">' + "".join(
-        f'<a href="gallery.html"><img src="{f}" alt="{e(caps.get(f, "Cabaña 28"))}" loading="lazy" decoding="async"></a>' for f in pick) + "</div>"
+        f'<a href="gallery.html"><img src="{f}" alt="{e(caps.get(f, "Cabaña 28"))}" width="{size(f)[0]}" height="{size(f)[1]}" '
+        f'sizes="{sz}" loading="lazy" decoding="async"></a>' for f, sz in zip(pick, sizes)) + "</div>"
 
 
 def cater_items():
     fam = next(items for slug_, _, _, _, items in MENU if slug_ == "family")
-    return "\n".join(dish_li(*it) for it in fam)
+    return "\n".join(dish_li(*it) for it in fam).replace('<h4 class="dish-name">', '<h3 class="dish-name">').replace("</h4>", "</h3>")
 
 
 def ezcater_block():
@@ -569,6 +638,8 @@ def main():
     if dist:  # cabana28.com/links (link-in-bio page, noindex); /admin is functions/admin.js
         import links
         links.write(dest)
+        # Cloudflare Pages headers: photos may be swapped under the same name, so a week, not immutable
+        (dest / "_headers").write_text("/images/*\n  Cache-Control: public, max-age=604800\n", encoding="utf-8")
     seo_files(dest)
     print(f"built {dest}: {len(PAGES)} pages, {len(MENU)} categories, {count} dishes, {len(lp)} legal pages")
 
