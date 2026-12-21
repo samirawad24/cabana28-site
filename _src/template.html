@@ -372,6 +372,23 @@
     .visit-media img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 8px; border: 6px solid #fff; }
     .map { border-radius: 8px; overflow: hidden; background: var(--red-dark); border: 6px solid #fff; }
     .map iframe { display: block; width: 100%; height: 300px; border: 0; }
+    .map iframe:not([src]) { display: none; }
+    .map-off { margin: 0; min-height: 300px; display: grid; place-content: center; gap: 4px; padding: 24px; text-align: center; color: #fff; font-size: 15px; background: var(--red-dark) var(--hatch); }
+    .map-off a, .map-load { color: var(--yellow); font: inherit; font-weight: 800; background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
+    .map.on .map-off { display: none; }
+
+    /* ---------- cookie notice ---------- */
+    footer .cookie-open { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
+    .cookies { position: fixed; left: 20px; bottom: 20px; z-index: 90; width: min(400px, calc(100% - 40px)); background: var(--paper); color: var(--ink); border-radius: 8px; padding: 20px 22px 18px; box-shadow: 8px 8px 0 var(--red-dark), 0 20px 40px rgba(0, 0, 0, .25); border-top: 10px solid transparent; border-image: var(--band) 0 0 100% 0 / 10px 0 0 0 round; transform: translateY(130%); transition: transform .5s cubic-bezier(.2, .8, .2, 1); }
+    .cookies.show { transform: none; }
+    .cookies h2 { font-size: 18px; color: var(--red); margin: 0 0 6px; }
+    .cookies h2 .script { color: var(--yellow-deep); font-size: 1.15em; margin-right: 4px; }
+    .cookies p { margin: 0 0 14px; font-size: 14.5px; line-height: 1.5; color: var(--ink-soft); }
+    .cookies p a { color: var(--red); font-weight: 700; }
+    .cookies-btns { display: flex; gap: 10px; }
+    .cookies .btn { min-height: 44px; padding: 0 20px; font-size: 13px; flex: 1; }
+    @media (max-width: 760px) { .cookies { bottom: 92px; left: 12px; width: calc(100% - 24px); transition: transform .5s cubic-bezier(.2, .8, .2, 1), bottom .3s; } }
+    @media (prefers-reduced-motion: reduce) { .cookies { transition: none; } }
     @media (max-width: 900px) { .visit .wrap { grid-template-columns: 1fr; gap: 40px; } }
 
     /* ---------- faq ---------- */
@@ -702,6 +719,7 @@
         <a href="visit.html">Hours &amp; Location</a>
         <a href="{{DELIVERY}}">Order Delivery</a>
         <a href="privacy.html">Privacy</a>
+        <button type="button" class="cookie-open">Cookie settings</button>
         <a href="terms.html">Terms</a>
         <a href="accessibility.html">Accessibility</a>
       </nav>
@@ -879,6 +897,59 @@
       lb.addEventListener('keydown', function (e) { if (e.key === 'ArrowLeft') step(-1); if (e.key === 'ArrowRight') step(1); });
     }
   })();
+  </script>
+  <aside class="cookies" id="cookies" aria-label="Cookie notice" hidden>
+    <h2><span class="script">¡Hola!</span> About cookies</h2>
+    <p>We don't use tracking or ad cookies. The Google Map on our Home and Visit pages can set its own, so it only loads if you accept. <a href="privacy.html">Privacy Policy</a></p>
+    <div class="cookies-btns">
+      <button type="button" class="btn btn-red" data-c="yes">Accept</button>
+      <button type="button" class="btn btn-line" data-c="no">Decline</button>
+    </div>
+  </aside>
+  <script>
+    (function () {
+      var KEY = 'c28-cookies', box = document.getElementById('cookies');
+      function get() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
+      function maps() {
+        document.querySelectorAll('[data-consent="map"]').forEach(function (m) {
+          var f = m.querySelector('iframe');
+          if (f && !f.src) f.src = f.dataset.src;
+          m.classList.add('on');
+        });
+      }
+      function set(v) {
+        try { localStorage.setItem(KEY, v); } catch (e) {}
+        hide();
+        if (v === 'yes') maps();
+      }
+      function show() {
+        box.hidden = false;
+        void box.offsetWidth; setTimeout(function () { box.classList.add('show'); }, 30);
+      }
+      function hide() {
+        box.classList.remove('show');
+        setTimeout(function () { box.hidden = true; }, 500);
+      }
+      box.querySelectorAll('[data-c]').forEach(function (b) { b.addEventListener('click', function () { set(b.dataset.c); }); });
+      document.querySelectorAll('.cookie-open').forEach(function (b) { b.addEventListener('click', show); });
+      document.querySelectorAll('.map-load').forEach(function (b) { b.addEventListener('click', function () { set('yes'); }); });
+      var v = get();
+      if (v === 'yes') maps();
+      else if (v !== 'no') {
+        var t0 = Date.now();
+        function wait() {
+          var i = document.getElementById('intro');
+          var playing = i && getComputedStyle(i).display !== 'none' && Date.now() - t0 < 5000;
+          if (playing) return setTimeout(wait, 300);
+          if (!document.body.classList.contains('hl-btns')) return setTimeout(show, 700);
+          var mo = new MutationObserver(function () {
+            if (!document.body.classList.contains('hl-btns')) { mo.disconnect(); setTimeout(show, 400); }
+          });
+          mo.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+        }
+        setTimeout(wait, 600);
+      }
+    })();
   </script>
 </body>
 </html>

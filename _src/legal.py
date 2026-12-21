@@ -21,7 +21,7 @@ def pages(tel, phone):
 <h2>Visit counts</h2>
 <p>To see how the website is used, we count page visits and taps on the order, call and directions buttons. For each visit we record the page, the date, the type of device (phone, tablet or computer) and where the visit came from (for example Instagram or Google). We do not store your IP address, use cookies or follow you across days or other websites: a visit is counted with a one-way code that is replaced every day and cannot be traced back to you. Only the restaurant owners see these totals.</p>
 <h2>Cookies</h2>
-<p>This website does not set its own cookies or use advertising tools. The embedded Google Map may set cookies. You can block or delete cookies in your browser settings, and the rest of the site will still work.</p>
+<p>This website does not set its own cookies or use advertising tools. The embedded Google Map may set cookies, so it only loads after you accept in our cookie notice. Your choice is saved in your browser's local storage, and you can change it any time with the Cookie settings link at the bottom of every page. You can block or delete cookies in your browser settings, and the rest of the site will still work.</p>
 <h2>Children</h2>
 <p>This website is not directed to children under 13, and we do not knowingly collect information from them.</p>
 <h2>Changes</h2>
