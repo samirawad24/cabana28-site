@@ -210,6 +210,9 @@
       .hero-m-btns .btn-yellow { grid-column: 1 / -1; }
       .hero-m-btns .btn-line { border-color: #fff; color: #fff; background: rgba(0, 0, 0, .25); }
       .hero-m-rate { margin: 18px 0 0; font-size: 14px; color: rgba(255, 255, 255, .9); text-shadow: 0 1px 6px rgba(0, 0, 0, .6); }
+      .brand, .mbar { transition: opacity .25s, transform .25s, visibility .25s; }
+      body.hl-logo .top .brand { opacity: 0; visibility: hidden; transform: translateY(-6px); }
+      body.hl-btns .mbar { opacity: 0; visibility: hidden; transform: translateY(100%); }
       .hero-intro-m { display: block; margin: 0 auto; padding-top: 28px; padding-bottom: 4px; font-size: 17px; color: var(--ink-soft); }
     }
 
@@ -718,6 +721,18 @@
       window.addEventListener('pageshow', hvPlay);
       document.addEventListener('touchstart', hvPlay, { once: true, passive: true });
       hvPlay();
+    }
+    // phone home: hide the header logo and the bottom order bar while the hero's own logo / buttons are on screen
+    var hmLogo = document.querySelector('.hero-m-logo'), hmBtns = document.querySelector('.hero-m-btns');
+    if (hmLogo && hmBtns && 'IntersectionObserver' in window) {
+      var headH = function () { var t = document.getElementById('top'); return t ? t.offsetHeight : 0; };
+      var watch = function (el, cls) {
+        new IntersectionObserver(function (es) {
+          var e = es[0], onPhone = window.matchMedia('(max-width: 900px)').matches;
+          document.body.classList.toggle(cls, onPhone && e.isIntersecting);
+        }, { rootMargin: '-' + headH() + 'px 0px 0px 0px' }).observe(el);
+      };
+      watch(hmLogo, 'hl-logo'); watch(hmBtns, 'hl-btns');
     }
     // phone menu (drawer)
     var burger = document.getElementById('burger'), drawer = document.getElementById('drawer'), dx = document.getElementById('drawer-x');
