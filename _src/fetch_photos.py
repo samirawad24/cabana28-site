@@ -103,6 +103,9 @@ def main():
             dest = OUT / f"{slug(name)}.jpg"
             if not dest.exists():
                 dest.write_bytes(get(url + "?tr=w-360,h-360,fo-auto,f-jpg,q-72"))
+            big = OUT / f"{slug(name)}-big.jpg"
+            if not big.exists():  # tap-to-zoom on the menu page
+                big.write_bytes(get(url + "?tr=w-900,f-jpg,q-76"))
             if name in LARGE and not (OUT / f"{slug(name)}-lg.jpg").exists():
                 (OUT / f"{slug(name)}-lg.jpg").write_bytes(get(url + "?tr=w-1200,f-jpg,q-78"))
             if name in GALLERY:

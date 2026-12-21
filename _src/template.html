@@ -286,6 +286,10 @@
     .dish.is-fav { background: var(--butter); border-color: var(--yellow-deep); }
     .dish.has-img { display: grid; grid-template-columns: 104px 1fr; gap: 16px; align-items: center; padding: 12px 18px 12px 12px; }
     .dish-img { width: 104px; height: 104px; object-fit: cover; border-radius: 6px; background: var(--sand); box-shadow: 0 0 0 3px #fff, 0 0 0 4.5px rgba(210, 40, 46, .25); transition: transform .2s; }
+    .dish-zoom { display: block; padding: 0; border: 0; background: none; cursor: zoom-in; line-height: 0; border-radius: 6px; flex: none; }
+    .dish.has-img { cursor: zoom-in; }
+    .dish.has-img a { cursor: pointer; }
+    .lightbox figcaption .lb-price { color: var(--yellow); margin-left: 10px; }
     .dish:hover .dish-img { transform: rotate(-2deg) scale(1.04); }
     .dish-body { min-width: 0; }
     .dish-line { display: flex; align-items: baseline; gap: 10px; }
@@ -817,6 +821,36 @@
         });
         none.style.display = any ? 'none' : 'block';
       });
+    }
+
+    // menu page: tap a dish to see its photo large
+    var dlb = document.getElementById('dish-lb');
+    if (dlb && dlb.showModal) {
+      var zs = [].slice.call(document.querySelectorAll('.dish-zoom')), dimg = dlb.querySelector('img'), dcap = dlb.querySelector('figcaption'), dcur = 0;
+      var vis = function () { return zs.filter(function (z) { return z.offsetParent !== null; }); };
+      var dshow = function (z) {
+        var li = z.closest('.dish'), nm = li.querySelector('.dish-name'), pr = li.querySelector('.dish-price');
+        dimg.src = z.getAttribute('data-big'); dimg.alt = nm ? nm.textContent.replace('*', '') : '';
+        dcap.textContent = dimg.alt;
+        if (pr && /\$/.test(pr.textContent)) { var sp = document.createElement('span'); sp.className = 'lb-price'; sp.textContent = pr.textContent; dcap.appendChild(sp); }
+        dcur = vis().indexOf(z);
+      };
+      var dstep = function (n) { var v = vis(); if (v.length) dshow(v[(dcur + n + v.length) % v.length]); };
+      zs.forEach(function (z) {
+        var li = z.closest('.dish');
+        li.addEventListener('click', function (e) {
+          if (e.target.closest('a')) return;
+          e.preventDefault(); dshow(z); dlb.showModal();
+        });
+      });
+      dlb.querySelector('.lb-close').addEventListener('click', function () { dlb.close(); });
+      dlb.querySelector('.lb-prev').addEventListener('click', function () { dstep(-1); });
+      dlb.querySelector('.lb-next').addEventListener('click', function () { dstep(1); });
+      dlb.addEventListener('click', function (e) { if (e.target === dlb) dlb.close(); });
+      dlb.addEventListener('keydown', function (e) { if (e.key === 'ArrowLeft') dstep(-1); if (e.key === 'ArrowRight') dstep(1); });
+      var sx = 0;
+      dlb.addEventListener('touchstart', function (e) { sx = e.touches[0].clientX; }, { passive: true });
+      dlb.addEventListener('touchend', function (e) { var dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 50) dstep(dx < 0 ? 1 : -1); });
     }
 
     // gallery page: filters and lightbox

@@ -94,7 +94,11 @@ def photo(name):
     f = f"images/menu/{slug(name)}.jpg"
     if not (ROOT / f).exists():
         return ""
-    return f'<img class="dish-img" src="{f}" alt="{e(name)}" width="360" height="360" sizes="104px" loading="lazy" decoding="async">'
+    tag = f'<img class="dish-img" src="{f}" alt="{e(name)}" width="360" height="360" sizes="104px" loading="lazy" decoding="async">'
+    big = f"images/menu/{slug(name)}-big.jpg"
+    if (ROOT / big).exists():  # tap the photo (or the row) to see it large
+        return f'<button type="button" class="dish-zoom" data-big="{big}" aria-label="See a larger photo of {e(name)}">{tag}</button>'
+    return tag
 
 
 def dish_li(name, desc, price, popular):
