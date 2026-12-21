@@ -160,9 +160,9 @@
     .hero .wrap { position: relative; display: grid; grid-template-columns: 1.05fr 1fr; gap: 56px; align-items: center; }
     .hero .kicker { color: var(--yellow); }
     .hero .kicker::after { color: #fff; }
-    .hero h1 { font-size: clamp(40px, 5.2vw, 72px); line-height: .95; text-shadow: 0 4px 0 rgba(120, 15, 18, .35); }
-    .hero h1 .script { display: block; font-size: .62em; color: var(--yellow); margin-bottom: 4px; text-shadow: none; }
-    .hero h1 em { display: inline-block; font-style: normal; background: var(--yellow); color: var(--maroon); padding: 8px 14px 4px; margin-top: 14px; font-size: .4em; letter-spacing: .02em; text-shadow: none; transform: rotate(-1.5deg); }
+    .hero h1, .hero .hero-title { font-size: clamp(40px, 5.2vw, 72px); line-height: .95; text-shadow: 0 4px 0 rgba(120, 15, 18, .35); }
+    .hero h1 .script, .hero-title .script { display: block; font-size: .62em; color: var(--yellow); margin-bottom: 4px; text-shadow: none; }
+    .hero h1 em, .hero-title em { display: inline-block; font-style: normal; background: var(--yellow); color: var(--maroon); padding: 8px 14px 4px; margin-top: 14px; font-size: .4em; letter-spacing: .02em; text-shadow: none; transform: rotate(-1.5deg); }
     .hero-sub { font-size: 18px; color: rgba(255, 255, 255, .92); max-width: 30em; margin: 24px 0 30px; }
     .hero-ctas { display: flex; flex-wrap: wrap; gap: 12px; }
     .hero .btn-line { border-color: #fff; color: #fff; }
@@ -190,7 +190,8 @@
     }
 
     /* ---------- hero video (phone) ---------- */
-    .hero-vid { display: none; }
+    .hero-vid, .hero-m, .hero-intro-m { display: none; }
+    .hero .hero-title { font-family: var(--display); font-weight: 900; text-transform: uppercase; letter-spacing: -.01em; margin: 0; }
     @media (max-width: 900px) {
       .hero { min-height: calc(100svh - 116px); display: flex; align-items: flex-end; padding: 0 0 36px; background: #0b0b0d; }
       .hero::before { display: none; }
@@ -198,7 +199,18 @@
       .hero-vid { display: block; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
       .hero .wrap { z-index: 1; width: 100%; }
       .hero-photo { display: none; }
-      .hero h1 { text-shadow: 0 2px 12px rgba(0, 0, 0, .5); }
+      .hero > .wrap { display: none; }
+      .hero { align-items: center; justify-content: center; padding: 32px 0; }
+      .hero::after { background: radial-gradient(ellipse at center, rgba(0, 0, 0, .45) 0%, rgba(0, 0, 0, .25) 55%, rgba(0, 0, 0, .6) 100%); }
+      .hero-m { display: flex; position: relative; z-index: 1; flex-direction: column; align-items: center; text-align: center; padding: 0 22px; width: 100%; }
+      .hero-m-logo { width: min(62vw, 260px); height: auto; filter: brightness(0) invert(1) drop-shadow(0 4px 14px rgba(0, 0, 0, .5)); }
+      .hero .hero-m-h1 { margin: 18px 0 22px; font-family: var(--sans); font-size: 15px; font-weight: 700; letter-spacing: .02em; text-transform: none; line-height: 1.35; color: #fff; text-shadow: 0 2px 10px rgba(0, 0, 0, .6); max-width: 22em; }
+      .hero-m-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: min(100%, 340px); }
+      .hero-m-btns .btn { justify-content: center; }
+      .hero-m-btns .btn-yellow { grid-column: 1 / -1; }
+      .hero-m-btns .btn-line { border-color: #fff; color: #fff; background: rgba(0, 0, 0, .25); }
+      .hero-m-rate { margin: 18px 0 0; font-size: 14px; color: rgba(255, 255, 255, .9); text-shadow: 0 1px 6px rgba(0, 0, 0, .6); }
+      .hero-intro-m { display: block; margin: 0 auto; padding-top: 28px; padding-bottom: 4px; font-size: 17px; color: var(--ink-soft); }
     }
 
     /* ---------- section headings (menu-board style) ---------- */
@@ -697,7 +709,15 @@
     // hero video: phones only, so desktop never downloads it
     var hv = document.getElementById('hero-vid');
     if (hv && window.matchMedia('(max-width: 900px)').matches && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      hv.src = hv.getAttribute('data-src'); hv.play().catch(function () {});
+      hv.src = hv.getAttribute('data-src'); hv.loop = true;
+      var hvPlay = function () { if (!document.hidden) hv.play().catch(function () {}); };
+      hv.addEventListener('ended', function () { hv.currentTime = 0; hvPlay(); });
+      hv.addEventListener('pause', function () { setTimeout(hvPlay, 300); });
+      hv.addEventListener('stalled', hvPlay);
+      document.addEventListener('visibilitychange', hvPlay);
+      window.addEventListener('pageshow', hvPlay);
+      document.addEventListener('touchstart', hvPlay, { once: true, passive: true });
+      hvPlay();
     }
     // phone menu (drawer)
     var burger = document.getElementById('burger'), drawer = document.getElementById('drawer'), dx = document.getElementById('drawer-x');
