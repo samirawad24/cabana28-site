@@ -229,6 +229,16 @@
       body.hl-logo .top .brand { opacity: 0; visibility: hidden; transform: translateY(-6px); }
     }
 
+    /* ---------- hero video pause button ---------- */
+    .hero-pause { position: absolute; right: 16px; bottom: 16px; z-index: 2; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 2px solid rgba(255, 255, 255, .85); border-radius: 50%; background: rgba(0, 0, 0, .35); color: #fff; cursor: pointer; }
+    .hero-pause[hidden] { display: none; }
+    .hero-pause svg { fill: currentColor; }
+    .hero-pause .i-play, .hero-pause.is-paused .i-pause { display: none; }
+    .hero-pause.is-paused .i-play { display: block; }
+    .hero-pause:hover { background: rgba(0, 0, 0, .6); }
+    .hero-pause:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
+    @media (min-width: 901px) { .hero-pause { right: 24px; bottom: 24px; } }
+
     /* ---------- section headings (menu-board style) ---------- */
     .section { padding: 96px 0; }
     .section-head { display: flex; justify-content: space-between; align-items: end; gap: 24px; margin-bottom: 40px; flex-wrap: wrap; }
@@ -748,15 +758,31 @@
     var hv = document.getElementById('hero-vid');
     var phone = window.matchMedia('(max-width: 900px)');
     if (hv && !phone.matches) hv.poster = hv.getAttribute('data-poster-wide');
+    var hp = document.getElementById('hero-pause'), PKEY = 'c28-video-paused', userPaused = false;
+    try { userPaused = localStorage.getItem(PKEY) === '1'; } catch (e) {}
     if (hv && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       hv.src = hv.getAttribute(phone.matches ? 'data-src' : 'data-src-wide'); hv.loop = true;
-      var hvPlay = function () { if (!document.hidden) hv.play().catch(function () {}); };
+      var hvPlay = function () { if (!userPaused && !document.hidden) hv.play().catch(function () {}); };
       hv.addEventListener('ended', function () { hv.currentTime = 0; hvPlay(); });
       hv.addEventListener('pause', function () { setTimeout(hvPlay, 300); });
       hv.addEventListener('stalled', hvPlay);
       document.addEventListener('visibilitychange', hvPlay);
       window.addEventListener('pageshow', hvPlay);
       document.addEventListener('touchstart', hvPlay, { once: true, passive: true });
+      // pause button (shown only when the video is in use)
+      if (hp) {
+        var setBtn = function () {
+          hp.classList.toggle('is-paused', userPaused);
+          hp.setAttribute('aria-label', userPaused ? 'Play the background video' : 'Pause the background video');
+        };
+        hp.hidden = false; setBtn();
+        hp.addEventListener('click', function () {
+          userPaused = !userPaused;
+          try { localStorage.setItem(PKEY, userPaused ? '1' : '0'); } catch (e) {}
+          setBtn();
+          if (userPaused) hv.pause(); else hvPlay();
+        });
+      }
       hvPlay();
     }
     // phone home: hide the header logo and the bottom order bar while the hero's own logo / buttons are on screen
