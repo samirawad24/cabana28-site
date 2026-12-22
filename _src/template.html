@@ -754,21 +754,34 @@
     }
     addEventListener('scroll', onScroll, { passive: true }); onScroll();
 
-    // hero video: phones only, so desktop never downloads it
+    // hero video: vertical clip on phones, wide 60 fps clip on desktop. On desktop it starts after the page has loaded. Rests while off screen.
     var hv = document.getElementById('hero-vid');
     var phone = window.matchMedia('(max-width: 900px)');
-    if (hv && !phone.matches) hv.poster = hv.getAttribute('data-poster-wide');
     var hp = document.getElementById('hero-pause'), PKEY = 'c28-video-paused', userPaused = false;
     try { userPaused = localStorage.getItem(PKEY) === '1'; } catch (e) {}
-    if (hv && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      hv.src = hv.getAttribute(phone.matches ? 'data-src' : 'data-src-wide'); hv.loop = true;
-      var hvPlay = function () { if (!userPaused && !document.hidden) hv.play().catch(function () {}); };
+    if (hv) {  // plays even when the computer has animations turned off (many Windows PCs do); the pause button covers that
+      var onScreen = true, started = false;
+      hv.loop = true;
+      var hvPlay = function () { if (started && onScreen && !userPaused && !document.hidden) hv.play().catch(function () {}); };
+      var hvStart = function () {
+        if (started) return;
+        started = true;
+        hv.src = hv.getAttribute(phone.matches ? 'data-src' : 'data-src-wide');
+        hvPlay();
+      };
+      if ('IntersectionObserver' in window) new IntersectionObserver(function (es) {
+        onScreen = es[es.length - 1].isIntersecting;
+        if (onScreen) hvPlay(); else hv.pause();
+      }).observe(hv);
       hv.addEventListener('ended', function () { hv.currentTime = 0; hvPlay(); });
       hv.addEventListener('pause', function () { setTimeout(hvPlay, 300); });
       hv.addEventListener('stalled', hvPlay);
       document.addEventListener('visibilitychange', hvPlay);
       window.addEventListener('pageshow', hvPlay);
-      document.addEventListener('touchstart', hvPlay, { once: true, passive: true });
+      // if the browser blocks autoplay, start on the first click, tap, key or scroll
+      var kick = ['pointerdown', 'touchstart', 'keydown', 'scroll'];
+      kick.forEach(function (e) { window.addEventListener(e, hvPlay, { passive: true }); });
+      hv.addEventListener('playing', function () { kick.forEach(function (e) { window.removeEventListener(e, hvPlay); }); });
       // pause button (shown only when the video is in use)
       if (hp) {
         var setBtn = function () {
@@ -783,7 +796,8 @@
           if (userPaused) hv.pause(); else hvPlay();
         });
       }
-      hvPlay();
+      if (phone.matches || document.readyState === 'complete') hvStart();
+      else { window.addEventListener('load', hvStart); setTimeout(hvStart, 2000); }
     }
     // phone home: hide the header logo and the bottom order bar while the hero's own logo / buttons are on screen
     var hmLogo = document.querySelector('.hero-m-logo'), hmBtns = document.querySelector('.hero-m-btns');

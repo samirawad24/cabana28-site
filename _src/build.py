@@ -619,6 +619,13 @@ def main():
         for k, v in fill.items():
             body = body.replace(k, v)
         head = ld(rjson) + ("\n" + extra[page] if page in extra else "")
+        if page == "home":  # fetch only the hero still this screen needs, first
+            import re
+            posters = ""
+            for attr, mq in (("data-poster-wide", "(min-width: 901px)"),):  # phones find theirs in the poster attribute
+                src = re.search(attr + r'="([^"]+)"', body).group(1)
+                posters += f'\n  <link rel="preload" as="image" href="{src}" media="{mq}" fetchpriority="high">'
+            head = posters.lstrip("\n") + "\n" + head
         out, fname = render(tpl, page, body, head)
         out = finish(out, preview)
         if dist:

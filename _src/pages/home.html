@@ -1,5 +1,6 @@
     <section class="hero">
-      <video class="hero-vid" id="hero-vid" muted loop playsinline aria-hidden="true" poster="images/hero/hero-loop-v8.jpg" data-src="images/hero/hero-loop-v8.mp4" data-src-wide="images/hero/hero-desk-v3.mp4" data-poster-wide="images/hero/hero-desk-v3.jpg"></video>
+      <video class="hero-vid" id="hero-vid" muted loop playsinline aria-hidden="true" poster="images/hero/hero-loop-v8.jpg" data-src="images/hero/hero-loop-v8.mp4" data-src-wide="images/hero/hero-desk-v4.mp4" data-poster-wide="images/hero/hero-desk-v4.jpg"></video>
+      <script>(function (v) { if (matchMedia('(min-width: 901px)').matches) v.poster = v.getAttribute('data-poster-wide'); })(document.getElementById('hero-vid'));</script>
       <button type="button" class="hero-pause" id="hero-pause" aria-label="Pause the background video" hidden>
         <svg class="i-pause" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
         <svg class="i-play" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>
@@ -33,7 +34,7 @@
         </div>
         <figure class="hero-photo" style="margin:0">
           <span class="badge" aria-hidden="true"><span><small>Our</small>Favs</span></span>
-          <img src="images/cabana28-peruvian-dishes-spread.jpg" alt="Pollo a la brasa, lomo saltado, ceviche and sides on a table at Cabaña 28" width="1600" height="1069" fetchpriority="high">
+          <img src="images/cabana28-peruvian-dishes-spread.jpg" alt="Pollo a la brasa, lomo saltado, ceviche and sides on a table at Cabaña 28" width="1600" height="1069" loading="lazy">
           <figcaption><b>6351 N Andrews Ave</b><br>Fort Lauderdale, FL 33309</figcaption>
         </figure>
       </div>
